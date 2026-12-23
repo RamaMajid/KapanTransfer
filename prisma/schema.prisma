@@ -39,6 +39,51 @@ enum ReminderTone {
   TEGAS
 }
 
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PENDING_VERIFICATION
+  OVERDUE
+  PAID
+  VOID
+}
+
+enum PaymentMethod {
+  MANUAL_TRANSFER
+  BYO_QRIS
+  BYO_VA
+  BYO_LINK
+}
+
+enum ReminderChannel {
+  EMAIL
+  WA_ONE_CLICK_DIGEST
+  WA_CLOUD_API
+}
+
+enum ReminderJobStatus {
+  PENDING
+  PROCESSING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  CANCELLED
+}
+
+enum ProofReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BillingTxStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
 // --- Better Auth Core Models ---
 
 model User {
@@ -113,31 +158,35 @@ model RateLimit {
   @@map("rate_limits")
 }
 
-// --- KapanTransfer Phase 0A Domain Models ---
+// --- KapanTransfer Core Domain Models ---
 
 model Workspace {
-  id                         String                  @id @default(cuid())
-  name                       String
-  slug                       String
-  businessWhatsapp           String?                 @map("business_whatsapp")
-  timezone                   String                  @default("Asia/Jakarta")
-  invoicePrefix              String                  @default("KT") @map("invoice_prefix")
-  bankAccountsJson           Json                    @default("[]") @map("bank_accounts_json")
-  logoR2Key                  String?                 @map("logo_r2_key")
-  byoGatewayProvider         String?                 @map("byo_gateway_provider")
-  byoGatewayCredentialsEnc   String?                 @map("byo_gateway_credentials_enc")
-  byoWabaCredentialsEnc      String?                 @map("byo_waba_credentials_enc")
-  isSuspended                Boolean                 @default(false) @map("is_suspended")
-  deletedAt                  DateTime?               @map("deleted_at") @db.Timestamptz(6)
-  purgeStatus                PurgeStatus             @default(ACTIVE) @map("purge_status")
-  purgeAttempts              Int                     @default(0) @map("purge_attempts")
-  lastPurgeError             String?                 @map("last_purge_error")
-  createdAt                  DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                  DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
-  members                    WorkspaceMember[]
-  subscription               WorkspaceSubscription?
-  monthlyUsages              WorkspaceMonthlyUsage[]
-  reminderTemplates          ReminderTemplate[]
+  id                       String                  @id @default(cuid())
+  name                     String
+  slug                     String
+  businessWhatsapp         String?                 @map("business_whatsapp")
+  timezone                 String                  @default("Asia/Jakarta")
+  invoicePrefix            String                  @default("KT") @map("invoice_prefix")
+  bankAccountsJson         Json                    @default("[]") @map("bank_accounts_json")
+  logoR2Key                String?                 @map("logo_r2_key")
+  byoGatewayProvider       String?                 @map("byo_gateway_provider")
+  byoGatewayCredentialsEnc String?                 @map("byo_gateway_credentials_enc")
+  byoWabaCredentialsEnc    String?                 @map("byo_waba_credentials_enc")
+  isSuspended              Boolean                 @default(false) @map("is_suspended")
+  deletedAt                DateTime?               @map("deleted_at") @db.Timestamptz(6)
+  purgeStatus              PurgeStatus             @default(ACTIVE) @map("purge_status")
+  purgeAttempts            Int                     @default(0) @map("purge_attempts")
+  lastPurgeError           String?                 @map("last_purge_error")
+  createdAt                DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+  members                  WorkspaceMember[]
+  subscription             WorkspaceSubscription?
+  monthlyUsages            WorkspaceMonthlyUsage[]
+  reminderTemplates        ReminderTemplate[]
+  clients                  Client[]
+  invoices                 Invoice[]
+  reminderJobs             ReminderJob[]
+  paymentProofs            PaymentProof[]
 
   @@index([deletedAt, purgeStatus])
   @@map("workspaces")
@@ -188,6 +237,79 @@ model WorkspaceMonthlyUsage {
   @@map("workspace_monthly_usages")
 }
 
+model Client {
+  id             String    @id @default(cuid())
+  workspaceId    String    @map("workspace_id")
+  name           String
+  companyName    String?   @map("company_name")
+  email          String?
+  whatsappNumber String    @map("whatsapp_number")
+  internalNotes  String?   @map("internal_notes")
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invoices       Invoice[]
+
+  @@index([workspaceId, deletedAt, createdAt(sort: Desc)])
+  @@map("clients")
+}
+
+model Invoice {
+  id               String         @id @default(cuid())
+  workspaceId      String         @map("workspace_id")
+  clientId         String         @map("client_id")
+  parentGroupId    String?        @map("parent_group_id")
+  installmentLabel String?        @map("installment_label")
+  invoiceNumber    String         @map("invoice_number")
+  publicTokenHash  String         @unique @map("public_token_hash")
+  publicTokenEnc   String         @map("public_token_enc")
+  status           InvoiceStatus  @default(DRAFT)
+  currency         String         @default("IDR")
+  subtotalIdr      BigInt         @map("subtotal_idr")
+  discountIdr      BigInt         @default(0) @map("discount_idr")
+  taxIdr           BigInt         @default(0) @map("tax_idr")
+  totalIdr         BigInt         @map("total_idr")
+  dueDate          DateTime       @map("due_date") @db.Date
+  issuedAt         DateTime?      @map("issued_at") @db.Timestamptz(6)
+  paidAt           DateTime?      @map("paid_at") @db.Timestamptz(6)
+  voidedAt         DateTime?      @map("voided_at") @db.Timestamptz(6)
+  paymentMethod    PaymentMethod? @map("payment_method")
+  byoPaymentUrl    String?        @map("byo_payment_url")
+  byoExternalRef   String?        @map("byo_external_ref")
+  reminderTone     ReminderTone   @default(SOPAN) @map("reminder_tone")
+  remindersPaused  Boolean        @default(false) @map("reminders_paused")
+  notes            String?
+  pdfR2Key         String?        @map("pdf_r2_key")
+  deletedAt        DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  workspace        Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  client           Client         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  items            InvoiceItem[]
+  reminderJobs     ReminderJob[]
+  paymentProofs    PaymentProof[]
+
+  @@index([workspaceId, status, dueDate])
+  @@index([workspaceId, parentGroupId])
+  @@index([byoExternalRef])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id           String  @id @default(cuid())
+  invoiceId    String  @map("invoice_id")
+  sortOrder    Int     @map("sort_order")
+  description  String
+  quantity     Decimal @db.Decimal(10, 2)
+  unitPriceIdr BigInt  @map("unit_price_idr")
+  lineTotalIdr BigInt  @map("line_total_idr")
+  invoice      Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId, sortOrder])
+  @@map("invoice_items")
+}
+
 model ReminderTemplate {
   id              String       @id @default(cuid())
   workspaceId     String       @map("workspace_id")
@@ -201,6 +323,63 @@ model ReminderTemplate {
 
   @@unique([workspaceId, tone, offsetDays])
   @@map("reminder_templates")
+}
+
+model ReminderJob {
+  id                String            @id @default(cuid())
+  workspaceId       String            @map("workspace_id")
+  invoiceId         String            @map("invoice_id")
+  channel           ReminderChannel
+  offsetDays        Int               @map("offset_days")
+  scheduledAt       DateTime          @map("scheduled_at") @db.Timestamptz(6)
+  status            ReminderJobStatus @default(PENDING)
+  idempotencyKey    String            @unique @map("idempotency_key")
+  attempts          Int               @default(0)
+  lockedAt          DateTime?         @map("locked_at") @db.Timestamptz(6)
+  sentAt            DateTime?         @map("sent_at") @db.Timestamptz(6)
+  providerMessageId String?           @unique @map("provider_message_id")
+  lastError         String?           @map("last_error")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  workspace         Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invoice           Invoice           @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId, status])
+  @@index([workspaceId, status, scheduledAt])
+  @@map("reminder_jobs")
+}
+
+model PaymentProof {
+  id               String            @id @default(cuid())
+  workspaceId      String            @map("workspace_id")
+  invoiceId        String            @map("invoice_id")
+  r2ObjectKey      String            @unique @map("r2_object_key")
+  contentSha256    String            @map("content_sha256")
+  mimeType         String            @map("mime_type")
+  sizeBytes        Int               @map("size_bytes")
+  payerNote        String?           @map("payer_note")
+  reviewStatus     ProofReviewStatus @default(PENDING) @map("review_status")
+  rejectionReason  String?           @map("rejection_reason")
+  reviewedByUserId String?           @map("reviewed_by_user_id")
+  reviewedAt       DateTime?         @map("reviewed_at") @db.Timestamptz(6)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invoice          Invoice           @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId, createdAt(sort: Desc)])
+  @@map("payment_proofs")
+}
+
+model WebhookEvent {
+  id              String   @id @default(cuid())
+  provider        String
+  externalEventId String   @map("external_event_id")
+  eventType       String   @map("event_type")
+  payloadSha256   String   @map("payload_sha256")
+  processedAt     DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+
+  @@unique([provider, externalEventId])
+  @@map("webhook_events")
 }
 
 model IdempotencyKey {
@@ -218,6 +397,22 @@ model IdempotencyKey {
   @@map("idempotency_keys")
 }
 
+// Separate 5-year billing audit table — intentionally no FK cascade to Workspace
+model BillingTransaction {
+  id          String          @id @default(cuid())
+  workspaceId String          @map("workspace_id")
+  planCode    PlanCode        @map("plan_code")
+  amountIdr   BigInt          @map("amount_idr")
+  provider    String
+  providerRef String          @unique @map("provider_ref")
+  status      BillingTxStatus @default(PENDING)
+  paidAt      DateTime?       @map("paid_at") @db.Timestamptz(6)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@map("billing_transactions")
+}
+
 model WorkerHeartbeat {
   workerName String   @id @map("worker_name")
   lastSeenAt DateTime @map("last_seen_at") @db.Timestamptz(6)
@@ -225,4 +420,3 @@ model WorkerHeartbeat {
 
   @@map("worker_heartbeats")
 }
-

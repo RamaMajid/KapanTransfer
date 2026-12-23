@@ -1,5 +1,10 @@
 import { db } from "@/server/db";
 import { getServerEnv } from "@/server/env";
+import {
+  runReminderDispatchCycle,
+  runRetentionPurge,
+  sweepOverdueInvoices,
+} from "./jobs";
 
 const WORKER_NAME = "reminder-worker";
 
@@ -14,6 +19,7 @@ export async function recordWorkerHeartbeat(): Promise<void> {
 async function runWorkerLoop(): Promise<void> {
   const env = getServerEnv();
   let stopping = false;
+  let cycleCount = 0;
 
   const stop = () => {
     stopping = true;
@@ -21,14 +27,22 @@ async function runWorkerLoop(): Promise<void> {
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
 
-  console.log(`[worker] started (interval=${env.WORKER_POLL_INTERVAL_MS}ms)`);
+  console.log(`[worker] started (interval=${env.WORKER_POLL_INTERVAL_MS}ms, batch=${env.WORKER_BATCH_SIZE})`);
 
   while (!stopping) {
     try {
       await recordWorkerHeartbeat();
+      await runReminderDispatchCycle(env.WORKER_BATCH_SIZE);
+
+      // Run overdue sweep and retention purge periodically (~every 20 cycles)
+      if (cycleCount % 20 === 0) {
+        await sweepOverdueInvoices();
+        await runRetentionPurge();
+      }
+      cycleCount++;
     } catch (error) {
       console.error(
-        "[worker] heartbeat cycle failed:",
+        "[worker] cycle failed:",
         error instanceof Error ? error.message : "unknown error",
       );
     }
@@ -47,4 +61,3 @@ async function runWorkerLoop(): Promise<void> {
 if (require.main === module) {
   void runWorkerLoop();
 }
-
