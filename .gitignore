@@ -1,0 +1,38 @@
+# Local-only blueprint, commercial strategy, and audit artifacts (NEVER push to public repo)
+kapantransfer-guides/
+anti-slop/
+founder/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js & build outputs
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files (only .env.example is tracked)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production
+.env.production.local
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+

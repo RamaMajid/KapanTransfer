@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+:root {
+  /* Named brand palette (immutable brand equity from brand.md) */
+  --brand-pine-emerald: #047857;
+  --brand-deep-pine: #065f46;
+  --brand-signal-amber: #f59e0b;
+  --brand-deep-slate: #0f172a;
+  --brand-paper-mist: #f8fafc;
+
+  /* Semantic light-mode tokens (default) */
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --on-primary: #ffffff;
+  --accent: #d97706;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-elevated: #f1f5f9;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --danger: #dc2626;
+  --success: #047857;
+  --warning: #b45309;
+  --focus-ring: #047857;
+}
+
+[data-theme="dark"] {
+  --primary: #10b981;
+  --primary-hover: #34d399;
+  --on-primary: #022c22;
+  --accent: #fbbf24;
+  --bg: #091114;
+  --surface: #0f1a1e;
+  --surface-elevated: #16252b;
+  --border: #263b43;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --danger: #f87171;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --focus-ring: #34d399;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

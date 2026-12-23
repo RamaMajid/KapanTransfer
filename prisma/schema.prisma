@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceRole {
+  OWNER
+  FINANCE
+}
+
+enum PlanCode {
+  FREE
+  STARTER
+  PRO
+  BUSINESS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum PurgeStatus {
+  ACTIVE
+  PENDING_PURGE
+  PURGED
+  PURGE_FAILED
+}
+
+enum ReminderTone {
+  SOPAN
+  PROFESIONAL
+  TEGAS
+}
+
+// --- Better Auth Core Models ---
+
+model User {
+  id              String            @id @default(cuid())
+  name            String
+  email           String            @unique
+  emailVerified   Boolean           @default(false) @map("email_verified")
+  image           String?
+  isPlatformAdmin Boolean           @default(false) @map("is_platform_admin")
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions        Session[]
+  accounts        Account[]
+  memberships     WorkspaceMember[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt @map("last_request")
+
+  @@map("rate_limits")
+}
+
+// --- KapanTransfer Phase 0A Domain Models ---
+
+model Workspace {
+  id                         String                  @id @default(cuid())
+  name                       String
+  slug                       String
+  businessWhatsapp           String?                 @map("business_whatsapp")
+  timezone                   String                  @default("Asia/Jakarta")
+  invoicePrefix              String                  @default("KT") @map("invoice_prefix")
+  bankAccountsJson           Json                    @default("[]") @map("bank_accounts_json")
+  logoR2Key                  String?                 @map("logo_r2_key")
+  byoGatewayProvider         String?                 @map("byo_gateway_provider")
+  byoGatewayCredentialsEnc   String?                 @map("byo_gateway_credentials_enc")
+  byoWabaCredentialsEnc      String?                 @map("byo_waba_credentials_enc")
+  isSuspended                Boolean                 @default(false) @map("is_suspended")
+  deletedAt                  DateTime?               @map("deleted_at") @db.Timestamptz(6)
+  purgeStatus                PurgeStatus             @default(ACTIVE) @map("purge_status")
+  purgeAttempts              Int                     @default(0) @map("purge_attempts")
+  lastPurgeError             String?                 @map("last_purge_error")
+  createdAt                  DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+  members                    WorkspaceMember[]
+  subscription               WorkspaceSubscription?
+  monthlyUsages              WorkspaceMonthlyUsage[]
+  reminderTemplates          ReminderTemplate[]
+
+  @@index([deletedAt, purgeStatus])
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String        @map("workspace_id")
+  userId      String        @map("user_id")
+  role        WorkspaceRole @default(OWNER)
+  invitedAt   DateTime      @default(now()) @map("invited_at") @db.Timestamptz(6)
+  joinedAt    DateTime?     @map("joined_at") @db.Timestamptz(6)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+model WorkspaceSubscription {
+  id                 String             @id @default(cuid())
+  workspaceId        String             @unique @map("workspace_id")
+  planCode           PlanCode           @default(FREE) @map("plan_code")
+  status             SubscriptionStatus @default(ACTIVE)
+  isFoundingMember   Boolean            @default(false) @map("is_founding_member")
+  currentPeriodStart DateTime?          @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd   DateTime?          @map("current_period_end") @db.Timestamptz(6)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  workspace          Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("workspace_subscriptions")
+}
+
+model WorkspaceMonthlyUsage {
+  id                  String    @id @default(cuid())
+  workspaceId         String    @map("workspace_id")
+  periodYm            String    @map("period_ym")
+  activeInvoicesCount Int       @default(0) @map("active_invoices_count")
+  waMessagesSent      Int       @default(0) @map("wa_messages_sent")
+  emailMessagesSent   Int       @default(0) @map("email_messages_sent")
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, periodYm])
+  @@map("workspace_monthly_usages")
+}
+
+model ReminderTemplate {
+  id              String       @id @default(cuid())
+  workspaceId     String       @map("workspace_id")
+  tone            ReminderTone
+  offsetDays      Int          @map("offset_days")
+  subjectTemplate String       @map("subject_template")
+  bodyTemplate    String       @map("body_template")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  workspace       Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, tone, offsetDays])
+  @@map("reminder_templates")
+}
+
+model IdempotencyKey {
+  id             String   @id @default(cuid())
+  workspaceId    String   @map("workspace_id")
+  idempotencyKey String   @map("idempotency_key")
+  requestHash    String   @map("request_hash")
+  responseStatus Int      @map("response_status")
+  responseBody   Json     @map("response_body")
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([workspaceId, idempotencyKey])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model WorkerHeartbeat {
+  workerName String   @id @map("worker_name")
+  lastSeenAt DateTime @map("last_seen_at") @db.Timestamptz(6)
+  metaJson   Json?    @map("meta_json")
+
+  @@map("worker_heartbeats")
+}
+
