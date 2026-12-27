@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
         <ScrambleText
           as="h1"
           text="Reset kata sandi"
-          durationMs={780}
+          durationMs={1300}
           className="text-2xl font-bold tracking-tight text-text"
         />
         <p className="mt-1.5 text-sm text-text-muted">

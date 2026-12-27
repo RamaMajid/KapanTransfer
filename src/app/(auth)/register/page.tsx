@@ -184,7 +184,7 @@ function RegisterFormInner() {
         <ScrambleText
           as="h1"
           text="Buat akun KapanTransfer"
-          durationMs={820}
+          durationMs={1350}
           className="text-xl font-bold tracking-tight text-text sm:text-2xl"
         />
         <p className="mt-1 text-xs text-text-muted sm:text-sm">

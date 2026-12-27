@@ -172,7 +172,7 @@ export function MarketingLanding() {
               <ScrambleText
                 as="h1"
                 text="Tagih tanpa sungkan, cair lebih cepat."
-                durationMs={950}
+                durationMs={1550}
                 className="mt-3 text-3xl leading-[1.15] font-extrabold tracking-tight text-text sm:text-4xl lg:text-[2.75rem]"
               />
               <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted">

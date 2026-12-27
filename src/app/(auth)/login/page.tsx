@@ -111,7 +111,7 @@ function LoginFormInner() {
         <ScrambleText
           as="h1"
           text="Masuk ke KapanTransfer"
-          durationMs={820}
+          durationMs={1350}
           className="text-2xl font-bold tracking-tight text-text"
         />
         <p className="mt-1.5 text-sm text-text-muted">

@@ -36,7 +36,7 @@ function pickGlyph(ch: string, seed: number): string {
 export function ScrambleText({
   text,
   triggerKey,
-  durationMs = 820,
+  durationMs = 1450,
   className = "",
   as: Tag = "span",
 }: ScrambleTextProps) {
@@ -61,7 +61,7 @@ export function ScrambleText({
         if (i < revealedCount || !/[A-Za-z0-9]/.test(ch)) {
           next += ch;
         } else {
-          const seed = Math.floor(now / 42 + i * 7);
+          const seed = Math.floor(now / 58 + i * 7);
           next += pickGlyph(ch, seed);
         }
       }

@@ -174,7 +174,7 @@ export function KBellMascot({
             as="p"
             text={speech}
             triggerKey={speech}
-            durationMs={740}
+            durationMs={1250}
             className="text-left text-[13px] leading-snug font-bold text-[#0F172A] dark:text-[#F8FAFC]"
           />
         </div>
