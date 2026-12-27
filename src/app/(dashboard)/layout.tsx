@@ -236,7 +236,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               as="p"
               text={resolveRouteLabel(pathname)}
               triggerKey={pathname}
-              durationMs={320}
+              durationMs={760}
               className="font-mono text-[11px] font-semibold text-primary"
             />
           </div>

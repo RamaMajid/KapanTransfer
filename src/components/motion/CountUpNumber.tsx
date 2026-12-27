@@ -12,8 +12,8 @@ export interface CountUpNumberProps {
   suffix?: string;
 }
 
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
+function easeOutQuart(t: number): number {
+  return 1 - Math.pow(1 - t, 4);
 }
 
 /**
@@ -24,7 +24,7 @@ function easeOutCubic(t: number): number {
 export function CountUpNumber({
   value,
   format = "idr",
-  durationMs = 680,
+  durationMs = 1350,
   className = "",
   suffix = "",
 }: CountUpNumberProps) {
@@ -54,7 +54,7 @@ export function CountUpNumber({
       const start = performance.now();
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / durationMs);
-        const eased = easeOutCubic(t);
+        const eased = easeOutQuart(t);
         const current = Math.round(from + (to - from) * eased);
         setDisplayValue(t >= 1 ? to : current);
         if (t < 1) {

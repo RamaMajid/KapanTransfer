@@ -44,10 +44,10 @@ export default function ForgotPasswordPage() {
       lookProgress={Math.min(1, email.length / 28)}
       speech={
         submitted
-          ? "Permintaan terkirim! Cek kotak masuk email Anda ya."
+          ? "Tautan pemulihan sudah meluncur. Cek kotak masukmu sekarang!"
           : error
-            ? "Pastikan format emailnya benar dulu ya."
-            : "Lupa kata sandi? Tenang, kita bantu pulihkan."
+            ? "Format email salah. Periksa ulang sebelum dikirim!"
+            : "Lupa sandi? Tenang, tagihanmu tetap aman. Tulis emailmu."
       }
       asideHeading="Pulihkan akses akun Anda"
       asideSubtitle="Kami akan mengirimkan tautan pengaturan ulang kata sandi ke email yang terdaftar di workspace Anda."
@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
         <ScrambleText
           as="h1"
           text="Reset kata sandi"
-          durationMs={340}
+          durationMs={780}
           className="text-2xl font-bold tracking-tight text-text"
         />
         <p className="mt-1.5 text-sm text-text-muted">

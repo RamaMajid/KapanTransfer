@@ -103,7 +103,7 @@ export function TonePreviewCard({
               <ScrambleText
                 as="p"
                 text={activeToneInfo.hint}
-                durationMs={260}
+                durationMs={720}
                 className="mt-0.5 text-xs text-text-muted"
               />
             )}
@@ -176,7 +176,7 @@ export function TonePreviewCard({
           as="p"
           text={renderedBody}
           triggerKey={`${activeTone}-${offsetDays}`}
-          durationMs={340}
+          durationMs={860}
           className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text"
         />
       </div>

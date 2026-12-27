@@ -34,21 +34,21 @@ function LoginFormInner() {
 
   const mascotState = useMemo((): { mood: MascotMood; speech: string } => {
     if (succeeded) {
-      return { mood: "success", speech: "Berhasil masuk! Membuka dashboard Anda..." };
+      return { mood: "success", speech: "Bagus! Waktunya berburu piutang yang tertunda." };
     }
     if (errorMessage) {
-      return { mood: "error", speech: "Ups, cek lagi email atau kata sandinya ya." };
+      return { mood: "error", speech: "Salah email atau sandi. Jangan kabur, periksa lagi!" };
     }
     if (activeField === "password") {
       if (showPassword) {
-        return { mood: "peek", speech: "Boleh cek ketikan kata sandi biar tidak salah." };
+        return { mood: "peek", speech: "Saya intip satu mata. Pastikan ketikanmu tidak salah!" };
       }
-      return { mood: "cover-eyes", speech: "Tenang, saya tutup mata saat Anda ketik sandi!" };
+      return { mood: "cover-eyes", speech: "Baik, saya tutup mata. Jangan bikin sandi gampang ditebak." };
     }
     if (activeField === "email") {
-      return { mood: "focus-text", speech: "Halo lagi! Masukkan email akun Anda." };
+      return { mood: "focus-text", speech: "Tulis emailmu yang benar. Jangan sampai salah alamat tagihan." };
     }
-    return { mood: "idle", speech: "Halo! Siap pantau piutang hari ini?" };
+    return { mood: "idle", speech: "Mana pembayarannya? Eh, masuk dulu ke akunmu." };
   }, [activeField, errorMessage, showPassword, succeeded]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -111,7 +111,7 @@ function LoginFormInner() {
         <ScrambleText
           as="h1"
           text="Masuk ke KapanTransfer"
-          durationMs={360}
+          durationMs={820}
           className="text-2xl font-bold tracking-tight text-text"
         />
         <p className="mt-1.5 text-sm text-text-muted">

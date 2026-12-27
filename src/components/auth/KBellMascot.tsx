@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { ScrambleText } from "@/components/motion/ScrambleText";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 
 export type MascotMood =
@@ -23,9 +24,11 @@ export interface KBellMascotProps {
 }
 
 /**
- * Interactive cartoon/anime K-Bell mascot with smooth eyelid transitions,
- * natural periodic blinking, spring-curved hands aligned precisely over the eyes
- * when covering/peeking passwords, and expressive reactions to password strength.
+ * Interactive anime/cartoon K-Bell mascot with a sharp, slightly mischievous
+ * debt-collector personality. No involuntary blinking; eyelids are mathematically
+ * calibrated above the eye sockets so pupils stay crisp when squinting; cartoon
+ * gloved hands glide cleanly over the eyes when covering/peeking passwords;
+ * speech commands are highlighted with ScrambleText.
  */
 export function KBellMascot({
   mood,
@@ -40,9 +43,7 @@ export function KBellMascot({
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
-  const [blinking, setBlinking] = useState(false);
 
-  // Subtle pointer eye-tracking when eyes are open
   useEffect(() => {
     if (reducedMotion || mood === "cover-eyes") {
       return;
@@ -56,7 +57,7 @@ export function KBellMascot({
       const cy = rect.top + rect.height / 2;
       const dx = Math.max(-1, Math.min(1, (event.clientX - cx) / 280));
       const dy = Math.max(-1, Math.min(1, (event.clientY - cy) / 280));
-      setPointerOffset({ x: dx * 5.2, y: dy * 3.4 });
+      setPointerOffset({ x: dx * 4.8, y: dy * 3.0 });
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -65,34 +66,18 @@ export function KBellMascot({
     };
   }, [mood, reducedMotion]);
 
-  // Natural gentle blink every ~4 seconds while open-eyed
-  useEffect(() => {
-    if (reducedMotion || mood === "cover-eyes" || mood === "strong" || mood === "success") {
-      return;
-    }
-
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
-    const intervalId = setInterval(() => {
-      setBlinking(true);
-      timeoutId = setTimeout(() => setBlinking(false), 140);
-    }, 3900);
-
-    return () => {
-      clearInterval(intervalId);
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, [mood, reducedMotion]);
-
   const isCovering = mood === "cover-eyes";
   const isPeeking = mood === "peek";
   const isHappy = mood === "strong" || mood === "success";
-  const isWorried = mood === "weak" || mood === "error";
+  const isWeak = mood === "weak";
+  const isError = mood === "error";
+  const isFair = mood === "fair";
   const isWaving = mood === "idle" || mood === "success";
 
   const gazeX = isPeeking
-    ? 4.2
+    ? 4.6
     : mood === "focus-text" && typeof lookProgress === "number"
-      ? (Math.max(0, Math.min(1, lookProgress)) - 0.5) * 10
+      ? (Math.max(0, Math.min(1, lookProgress)) - 0.5) * 9.5
       : reducedMotion
         ? 0
         : pointerOffset.x;
@@ -100,42 +85,69 @@ export function KBellMascot({
   const gazeY = isPeeking
     ? 1.5
     : mood === "focus-text"
-      ? 3.2
-      : reducedMotion
-        ? 0
-        : pointerOffset.y;
+      ? 2.8
+      : isWeak || isError
+        ? 2.2
+        : reducedMotion
+          ? 0
+          : pointerOffset.y;
 
-  // Smooth eyelid drop distance (0 = fully open, 30 = fully closed)
-  const leftEyelidY = isCovering || isPeeking || blinking ? 30 : isWorried ? 7 : 0;
-  const rightEyelidY = isCovering || blinking ? 30 : isPeeking ? 9 : isWorried ? 7 : 0;
+  // Eye socket vertical span: y = 110 .. 138 (center 124, ry 14).
+  // Upper eyelid rect sits at y = 78, height = 32 (bottom edge exactly at y = 110 when drop = 0).
+  // Pupil sits at cy = 126, r = 6.2 (y = 119.8 .. 132.2), so drops <= 9 keep pupil sharp & visible!
+  const leftEyelidDrop =
+    isCovering || isPeeking
+      ? 28
+      : isWeak || isError
+        ? 9
+        : isFair
+          ? 6
+          : mood === "focus-text"
+            ? 3
+            : 5;
 
-  // Calibrated smooth spring hand positions:
-  // Eye centers are (92, 124) and (148, 124).
-  // Left paw rests at (44, 166) -> covering moves (+46, -42) directly over left eye (90, 124).
-  // Right paw rests at (196, 166) -> covering moves (-46, -42) directly over right eye (150, 124).
+  const rightEyelidDrop = isCovering
+    ? 28
+    : isPeeking
+      ? 7
+      : isWeak || isError
+        ? 9
+        : isFair
+          ? 6
+          : mood === "focus-text"
+            ? 3
+            : 5;
+
+  // Gloved hand animations (smooth spring glide, anatomically shaped with thumb + fingers)
+  // Left glove rests at side/hip (32, 166) -> covers left eye (92, 124) cleanly via translate(+56, -42)
+  // Right glove rests at side (208, 166) -> covers right eye (148, 124) cleanly via translate(-56, -42)
   const leftHandTransform =
     isCovering || isPeeking
-      ? "translate(46px, -42px) rotate(14deg) scale(1.06)"
-      : isHappy
-        ? "translate(-4px, -22px) rotate(-18deg)"
-        : "translate(0px, 0px) rotate(0deg)";
+      ? "translate(56px, -42px) rotate(16deg)"
+      : isWeak || isError
+        ? "translate(10px, -6px) rotate(-14deg)"
+        : isHappy
+          ? "translate(-6px, -24px) rotate(-20deg)"
+          : "translate(6px, -4px) rotate(-8deg)";
 
   const rightHandTransform = isCovering
-    ? "translate(-46px, -42px) rotate(-14deg) scale(1.06)"
+    ? "translate(-56px, -42px) rotate(-16deg)"
     : isPeeking
-      ? "translate(-32px, -12px) rotate(-26deg) scale(1.02)"
-      : isWaving
-        ? "translate(6px, -26px) rotate(10deg)"
-        : isHappy
-          ? "translate(4px, -22px) rotate(18deg)"
-          : "translate(0px, 0px) rotate(0deg)";
+      ? "translate(-22px, -4px) rotate(-28deg)"
+      : isWeak || isError
+        ? "translate(-10px, -6px) rotate(14deg)"
+        : isWaving
+          ? "translate(4px, -28px) rotate(8deg)"
+          : isHappy
+            ? "translate(6px, -24px) rotate(20deg)"
+            : "translate(-6px, -4px) rotate(8deg)";
 
   const headTilt = isPeeking
-    ? "rotate(-4deg) translateY(1px)"
+    ? "rotate(-4.5deg) translateY(1px)"
     : isCovering
       ? "translateY(2px)"
-      : isWorried
-        ? "rotate(2deg)"
+      : isWeak || isError
+        ? "rotate(2.5deg)"
         : "rotate(0deg)";
 
   const sizePx = compact ? 96 : 196;
@@ -146,9 +158,25 @@ export function KBellMascot({
         <div
           role="status"
           aria-live="polite"
-          className="mb-2.5 max-w-xs rounded-[12px] border border-white/25 bg-white/95 px-3.5 py-1.5 text-center text-xs font-semibold text-[#0F172A] shadow-sm transition-opacity duration-200 dark:bg-[#0F1A1E]/95 dark:text-[#F1F5F9]"
+          className="mb-3 flex max-w-xs items-center gap-2 rounded-[12px] border border-[#F59E0B]/65 bg-white px-4 py-2 text-center shadow-md dark:border-[#FBBF24]/55 dark:bg-[#102026]"
         >
-          {speech}
+          <span
+            aria-hidden="true"
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              isWeak || isError
+                ? "bg-danger"
+                : isHappy
+                  ? "bg-success"
+                  : "bg-[#F59E0B]"
+            }`}
+          />
+          <ScrambleText
+            as="p"
+            text={speech}
+            triggerKey={speech}
+            durationMs={740}
+            className="text-left text-[13px] leading-snug font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+          />
         </div>
       )}
 
@@ -160,19 +188,19 @@ export function KBellMascot({
         fill="none"
         role="img"
         aria-label="Maskot K-Bell KapanTransfer"
-        className={`select-none ${mood === "error" ? "kt-animate-shake" : ""}`}
+        className={`select-none ${isError ? "kt-animate-shake" : ""}`}
       >
         <defs>
           <clipPath id={leftClipId}>
-            <ellipse cx="92" cy="124" rx="14" ry="15" />
+            <ellipse cx="92" cy="124" rx="14" ry="14" />
           </clipPath>
           <clipPath id={rightClipId}>
-            <ellipse cx="148" cy="124" rx="14" ry="15" />
+            <ellipse cx="148" cy="124" rx="14" ry="14" />
           </clipPath>
         </defs>
 
         {/* Ground shadow */}
-        <ellipse cx="120" cy="216" rx="54" ry="8.5" fill="#022C22" fillOpacity="0.26" />
+        <ellipse cx="120" cy="216" rx="54" ry="8.5" fill="#022C22" fillOpacity="0.28" />
 
         {/* Plump feet */}
         <ellipse cx="80" cy="198" rx="18" ry="11.5" transform="rotate(-14 80 198)" fill="#065F46" />
@@ -187,7 +215,7 @@ export function KBellMascot({
             transition: "transform 340ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
-          {/* Bell ears & hammer group */}
+          {/* Bell ears & hammer */}
           <g className={isHappy ? "kt-animate-bell" : ""}>
             <rect x="113" y="29" width="14" height="20" rx="5" fill="#065F46" />
             <rect x="100" y="23" width="40" height="10" rx="5" fill="#F59E0B" />
@@ -223,8 +251,8 @@ export function KBellMascot({
           {/* Inner Paper Mist face */}
           <circle cx="120" cy="128" r="59" fill="#F8FAFC" />
 
-          {/* Subtle K emblem */}
-          <g opacity="0.9">
+          {/* Subtle K emblem on forehead */}
+          <g opacity="0.92">
             <rect x="108" y="75" width="24" height="16" rx="5" fill="#047857" />
             <path
               d="M115 79 V87 M124 79 L118 83 L124 87"
@@ -235,18 +263,18 @@ export function KBellMascot({
             />
           </g>
 
-          {/* Rosy cheeks with smooth opacity */}
+          {/* Subtle anime cheek glow only on happy/smug victory */}
           <g
             style={{
-              opacity: isHappy ? 0.5 : isPeeking || mood === "idle" ? 0.24 : 0.12,
-              transition: "opacity 260ms ease",
+              opacity: isHappy ? 0.42 : 0,
+              transition: "opacity 240ms ease",
             }}
           >
-            <ellipse cx="80" cy="144" rx="9" ry="5" fill="#F59E0B" />
-            <ellipse cx="160" cy="144" rx="9" ry="5" fill="#F59E0B" />
+            <ellipse cx="80" cy="145" rx="8.5" ry="4.5" fill="#F59E0B" />
+            <ellipse cx="160" cy="145" rx="8.5" ry="4.5" fill="#F59E0B" />
           </g>
 
-          {/* Open / Blinking / Eyelid Eyes (smoothly cross-faded with Happy Eyes) */}
+          {/* Sharp Expressive Eyes (NO involuntary blinking; calibrated eyelids) */}
           <g
             style={{
               opacity: isHappy ? 0 : 1,
@@ -255,7 +283,7 @@ export function KBellMascot({
           >
             {/* Left Eye */}
             <g>
-              <ellipse cx="92" cy="124" rx="14" ry="15" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3" />
+              <ellipse cx="92" cy="124" rx="14" ry="14" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3" />
               <g clipPath={`url(#${leftClipId})`}>
                 <g
                   style={{
@@ -263,45 +291,45 @@ export function KBellMascot({
                     transition: "transform 110ms ease-out",
                   }}
                 >
-                  <circle cx="92" cy="125" r="7" fill="#0F172A" />
-                  <circle cx="94.8" cy="121.8" r="2.5" fill="#FFFFFF" />
-                  <circle cx="89.5" cy="127.8" r="1.2" fill="#FFFFFF" opacity="0.85" />
+                  <circle cx="92" cy="126" r="6.3" fill="#0F172A" />
+                  {/* Sharp amber iris ring for subtle playful-antagonist glint */}
+                  <circle cx="92" cy="126" r="2.7" fill="#F59E0B" opacity={isWeak || isError ? "0.95" : "0.55"} />
+                  <circle cx="92" cy="126" r="1.4" fill="#0F172A" />
+                  <circle cx="94.8" cy="123" r="2.1" fill="#FFFFFF" />
                 </g>
-                {/* Animated Upper Eyelid */}
+                {/* Calibrated Upper Eyelid (bottom edge sits at y = 110 at drop = 0) */}
                 <rect
                   x="76"
-                  y="93"
+                  y="78"
                   width="32"
                   height="32"
-                  rx="6"
-                  fill="#047857"
+                  fill="#065F46"
                   style={{
-                    transform: `translateY(${leftEyelidY}px)`,
-                    transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    transform: `translateY(${leftEyelidDrop}px)`,
+                    transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
                   }}
                 />
                 <line
-                  x1="77"
-                  y1="125"
-                  x2="107"
-                  y2="125"
+                  x1="76"
+                  y1="110"
+                  x2="108"
+                  y2="110"
                   stroke="#0F172A"
-                  strokeWidth="3"
+                  strokeWidth="3.2"
                   strokeLinecap="round"
                   style={{
-                    transform: `translateY(${leftEyelidY - 30}px)`,
-                    opacity: leftEyelidY > 3 ? 1 : 0,
-                    transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease",
+                    transform: `translateY(${leftEyelidDrop}px)`,
+                    opacity: leftEyelidDrop > 1 ? 1 : 0,
+                    transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease",
                   }}
                 />
               </g>
-              {/* Re-draw crisp eye rim on top of eyelid */}
-              <ellipse cx="92" cy="124" rx="14" ry="15" stroke="#0F172A" strokeWidth="3" fill="none" />
+              <ellipse cx="92" cy="124" rx="14" ry="14" stroke="#0F172A" strokeWidth="3" fill="none" />
             </g>
 
             {/* Right Eye */}
             <g>
-              <ellipse cx="148" cy="124" rx="14" ry="15" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3" />
+              <ellipse cx="148" cy="124" rx="14" ry="14" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3" />
               <g clipPath={`url(#${rightClipId})`}>
                 <g
                   style={{
@@ -309,73 +337,79 @@ export function KBellMascot({
                     transition: "transform 110ms ease-out",
                   }}
                 >
-                  <circle cx="148" cy="125" r="7" fill="#0F172A" />
-                  <circle cx="150.8" cy="121.8" r="2.5" fill="#FFFFFF" />
-                  <circle cx="145.5" cy="127.8" r="1.2" fill="#FFFFFF" opacity="0.85" />
+                  <circle cx="148" cy="126" r="6.3" fill="#0F172A" />
+                  <circle cx="148" cy="126" r="2.7" fill="#F59E0B" opacity={isWeak || isError ? "0.95" : "0.55"} />
+                  <circle cx="148" cy="126" r="1.4" fill="#0F172A" />
+                  <circle cx="150.8" cy="123" r="2.1" fill="#FFFFFF" />
                 </g>
-                {/* Animated Upper Eyelid */}
+                {/* Calibrated Upper Eyelid */}
                 <rect
                   x="132"
-                  y="93"
+                  y="78"
                   width="32"
                   height="32"
-                  rx="6"
-                  fill="#047857"
+                  fill="#065F46"
                   style={{
-                    transform: `translateY(${rightEyelidY}px)`,
-                    transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    transform: `translateY(${rightEyelidDrop}px)`,
+                    transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
                   }}
                 />
                 <line
-                  x1="133"
-                  y1="125"
-                  x2="163"
-                  y2="125"
+                  x1="132"
+                  y1="110"
+                  x2="164"
+                  y2="110"
                   stroke="#0F172A"
-                  strokeWidth="3"
+                  strokeWidth="3.2"
                   strokeLinecap="round"
                   style={{
-                    transform: `translateY(${rightEyelidY - 30}px)`,
-                    opacity: rightEyelidY > 3 ? 1 : 0,
-                    transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease",
+                    transform: `translateY(${rightEyelidDrop}px)`,
+                    opacity: rightEyelidDrop > 1 ? 1 : 0,
+                    transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease",
                   }}
                 />
               </g>
-              <ellipse cx="148" cy="124" rx="14" ry="15" stroke="#0F172A" strokeWidth="3" fill="none" />
+              <ellipse cx="148" cy="124" rx="14" ry="14" stroke="#0F172A" strokeWidth="3" fill="none" />
             </g>
 
-            {/* Expressive eyebrows */}
+            {/* Sharp anime brows (slightly mischievous / stern collector vibe) */}
             <path
-              d="M80 105 Q92 101 104 105"
+              d="M78 103 L105 108"
               stroke="#0F172A"
-              strokeWidth="3.2"
+              strokeWidth="3.8"
               strokeLinecap="round"
-              fill="none"
               style={{
-                transform: isWorried ? "rotate(12deg) translateY(2px)" : "rotate(0deg)",
-                transformOrigin: "92px 104px",
+                transform:
+                  isWeak || isError
+                    ? "translateY(3px) rotate(12deg)"
+                    : isFair
+                      ? "translateY(1px) rotate(5deg)"
+                      : "rotate(2deg)",
+                transformOrigin: "92px 106px",
                 transition: "transform 260ms ease",
               }}
             />
             <path
-              d="M136 105 Q148 101 160 105"
+              d="M162 103 L135 108"
               stroke="#0F172A"
-              strokeWidth="3.2"
+              strokeWidth="3.8"
               strokeLinecap="round"
-              fill="none"
               style={{
-                transform: isWorried
-                  ? "rotate(-12deg) translateY(2px)"
-                  : isPeeking
-                    ? "translateY(-3px) rotate(6deg)"
-                    : "rotate(0deg)",
-                transformOrigin: "148px 104px",
+                transform:
+                  isWeak || isError
+                    ? "translateY(3px) rotate(-12deg)"
+                    : isPeeking
+                      ? "translateY(-4px) rotate(9deg)"
+                      : isFair
+                        ? "translateY(1px) rotate(-5deg)"
+                        : "rotate(-2deg)",
+                transformOrigin: "148px 106px",
                 transition: "transform 260ms ease",
               }}
             />
           </g>
 
-          {/* Happy Arc Eyes (^ ^) */}
+          {/* Confident Victory Eyes (^ ^) on Strong / Success */}
           <g
             style={{
               opacity: isHappy ? 1 : 0,
@@ -384,41 +418,52 @@ export function KBellMascot({
               transition: "opacity 200ms ease, transform 240ms cubic-bezier(0.34, 1.4, 0.64, 1)",
             }}
           >
-            <path d="M80 126 Q92 112 104 126" stroke="#0F172A" strokeWidth="4.5" strokeLinecap="round" fill="none" />
-            <path d="M136 126 Q148 112 160 126" stroke="#0F172A" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+            <path d="M79 126 Q92 111 105 126" stroke="#0F172A" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+            <path d="M135 126 Q148 111 161 126" stroke="#0F172A" strokeWidth="4.5" strokeLinecap="round" fill="none" />
           </g>
 
-          {/* Mouth */}
-          <g style={{ transition: "opacity 200ms ease" }}>
+          {/* Mouth — sharp smug smirk on idle, judging frown on weak, triumphant grin on strong */}
+          <g>
             {isHappy ? (
               <path
-                d="M104 148 Q120 166 136 148 Z"
+                d="M102 148 Q120 166 138 146 Z"
                 fill="#047857"
                 stroke="#0F172A"
                 strokeWidth="3"
                 strokeLinejoin="round"
               />
-            ) : isWorried ? (
+            ) : isWeak || isError ? (
+              /* Judging crooked smirk-frown */
               <path
-                d="M107 157 Q120 148 133 157"
+                d="M105 157 Q118 150 135 155"
                 stroke="#0F172A"
-                strokeWidth="3.4"
+                strokeWidth="3.6"
                 strokeLinecap="round"
                 fill="none"
               />
-            ) : isPeeking || mood === "fair" ? (
+            ) : isFair ? (
+              /* Flat skeptical line */
               <path
-                d="M109 153 Q120 158 131 151"
+                d="M108 154 L132 152"
                 stroke="#0F172A"
-                strokeWidth="3.4"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+              />
+            ) : isPeeking ? (
+              /* Sly curious smirk */
+              <path
+                d="M108 154 Q122 158 135 149"
+                stroke="#0F172A"
+                strokeWidth="3.6"
                 strokeLinecap="round"
                 fill="none"
               />
             ) : (
+              /* Confident asymmetric debt-collector smirk */
               <path
-                d="M106 150 Q120 162 134 150"
+                d="M106 153 Q122 162 137 148"
                 stroke="#0F172A"
-                strokeWidth="3.4"
+                strokeWidth="3.6"
                 strokeLinecap="round"
                 fill="none"
               />
@@ -426,42 +471,46 @@ export function KBellMascot({
           </g>
         </g>
 
-        {/* Left cartoon hand (smooth spring glide directly onto left eye) */}
+        {/* Left Anime Gloved Hand (distinct wrist cuff + thumb + 3 curved fingers) */}
         <g
           style={{
             transform: leftHandTransform,
-            transformOrigin: "44px 166px",
-            transition: "transform 380ms cubic-bezier(0.34, 1.32, 0.64, 1)",
+            transformOrigin: "36px 166px",
+            transition: "transform 360ms cubic-bezier(0.34, 1.28, 0.64, 1)",
           }}
         >
+          {/* Wrist cuff */}
+          <rect x="20" y="168" width="22" height="10" rx="5" transform="rotate(-14 20 168)" fill="#065F46" />
+          {/* Gloved palm + thumb + fingers silhouette */}
           <path
-            d="M28 166 C26 150, 38 142, 50 146 C60 149, 64 162, 56 174 C48 184, 30 180, 28 166 Z"
+            d="M22 167 C18 156, 22 145, 31 144 C35 143, 39 146, 40 148 C43 142, 51 143, 53 149 C57 148, 61 153, 58 159 C60 164, 56 171, 49 173 L28 174 C24 174, 22 171, 22 167 Z"
             fill="#F8FAFC"
-            stroke="#065F46"
-            strokeWidth="4"
+            stroke="#0F172A"
+            strokeWidth="3.2"
             strokeLinejoin="round"
           />
-          {/* Subtle finger creases */}
-          <path d="M39 152 L42 162 M48 151 L49 161" stroke="#065F46" strokeWidth="2.4" strokeLinecap="round" opacity="0.55" />
+          {/* Finger fold lines */}
+          <path d="M35 148 L36 160 M45 148 L45 161 M53 152 L51 162" stroke="#475569" strokeWidth="2.2" strokeLinecap="round" />
         </g>
 
-        {/* Right cartoon hand (waves gently on idle, glides smoothly over right eye, lowers smoothly on peek) */}
+        {/* Right Anime Gloved Hand (mirrors left, waves smoothly on idle, lifts cleanly on peek) */}
         <g
           style={{
             transform: rightHandTransform,
-            transformOrigin: "196px 166px",
-            transition: "transform 380ms cubic-bezier(0.34, 1.32, 0.64, 1)",
+            transformOrigin: "204px 166px",
+            transition: "transform 360ms cubic-bezier(0.34, 1.28, 0.64, 1)",
           }}
         >
           <g className={isWaving && !isCovering && !isPeeking ? "kt-animate-wave" : ""}>
+            <rect x="198" y="168" width="22" height="10" rx="5" transform="rotate(14 198 168)" fill="#065F46" />
             <path
-              d="M212 166 C214 150, 202 142, 190 146 C180 149, 176 162, 184 174 C192 184, 210 180, 212 166 Z"
+              d="M218 167 C222 156, 218 145, 209 144 C205 143, 201 146, 200 148 C197 142, 189 143, 187 149 C183 148, 179 153, 182 159 C180 164, 184 171, 191 173 L212 174 C216 174, 218 171, 218 167 Z"
               fill="#F8FAFC"
-              stroke="#065F46"
-              strokeWidth="4"
+              stroke="#0F172A"
+              strokeWidth="3.2"
               strokeLinejoin="round"
             />
-            <path d="M201 152 L198 162 M192 151 L191 161" stroke="#065F46" strokeWidth="2.4" strokeLinecap="round" opacity="0.55" />
+            <path d="M205 148 L204 160 M195 148 L195 161 M187 152 L189 162" stroke="#475569" strokeWidth="2.2" strokeLinecap="round" />
           </g>
         </g>
 

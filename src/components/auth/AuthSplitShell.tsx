@@ -60,7 +60,7 @@ export function AuthSplitShell({
             <ScrambleText
               as="h2"
               text={asideHeading}
-              durationMs={420}
+              durationMs={860}
               className="text-xl font-extrabold tracking-tight text-white"
             />
             <p className="mt-2 text-sm leading-relaxed text-white/80">{asideSubtitle}</p>

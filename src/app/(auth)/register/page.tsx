@@ -45,13 +45,13 @@ function RegisterFormInner() {
 
   const mascotState = useMemo((): { mood: MascotMood; speech: string } => {
     if (succeeded) {
-      return { mood: "success", speech: "Hore! Akun siap, lanjut atur profil usaha." };
+      return { mood: "success", speech: "Beres! Sekarang atur rekening agar transfer cepat masuk." };
     }
     if (errorMessage) {
-      return { mood: "error", speech: "Ada kolom yang perlu diperbaiki dulu nih." };
+      return { mood: "error", speech: "Masih ada yang salah isi. Rapikan dulu sebelum lanjut!" };
     }
     if (hasConfirmInput && !passwordsMatch) {
-      return { mood: "weak", speech: "Konfirmasi kata sandinya belum cocok." };
+      return { mood: "weak", speech: "Konfirmasi sandi tidak cocok. Jangan terburu-buru!" };
     }
     if (activeField === "password" || activeField === "confirm") {
       if (
@@ -59,31 +59,31 @@ function RegisterFormInner() {
         (activeField === "confirm" && showConfirm)
       ) {
         if (strength.score >= 3 && (!hasConfirmInput || passwordsMatch)) {
-          return { mood: "strong", speech: "Mantap! Sandi terlihat jelas dan sudah kuat." };
+          return { mood: "strong", speech: "Sandi terlihat jelas dan sekuat baja. Mantap!" };
         }
-        return { mood: "peek", speech: "Mengintip sebentar supaya tidak ada typo." };
+        return { mood: "peek", speech: "Saya intip satu mata. Cek ketikan sandimu baik-baik!" };
       }
       if (password.length === 0) {
-        return { mood: "cover-eyes", speech: "Saya tutup mata dulu, buat sandi yang aman ya!" };
+        return { mood: "cover-eyes", speech: "Oke, saya tutup mata. Bikin sandi yang susah dibobol!" };
       }
       if (strength.score <= 1) {
-        return { mood: "weak", speech: "Sandi masih lemah, tambah huruf besar atau angka yuk!" };
+        return { mood: "weak", speech: "Cuma segini? Terlalu lemah! Tambah huruf besar, angka, dan simbol." };
       }
       if (strength.score === 2) {
-        return { mood: "fair", speech: "Sudah lumayan! Tambah simbol biar makin kuat." };
+        return { mood: "fair", speech: "Lumayan, tapi belum cukup bikin aman. Perkuat lagi!" };
       }
       if (passwordsMatch) {
-        return { mood: "strong", speech: "Kuat dan cocok! Siap daftar sekarang!" };
+        return { mood: "strong", speech: "Nah, begitu dong! Kuat dan cocok. Langsung daftar!" };
       }
-      return { mood: "strong", speech: "Keren, kata sandinya kuat! Tinggal konfirmasi." };
+      return { mood: "strong", speech: "Sandi sudah kuat. Sekarang ketik ulang untuk konfirmasi!" };
     }
     if (activeField === "name" || activeField === "email") {
-      return { mood: "focus-text", speech: "Kenalan dulu yuk, isi nama usaha dan email Anda." };
+      return { mood: "focus-text", speech: "Tulis nama usaha dan emailmu. Klien harus tahu siapa yang menagih." };
     }
     if (strength.score >= 3 && passwordsMatch) {
-      return { mood: "strong", speech: "Semua siap! Klik daftar untuk mulai 60 detik." };
+      return { mood: "strong", speech: "Semua siap. Tekan daftar dan mulai menagih hari ini!" };
     }
-    return { mood: "idle", speech: "Halo! Yuk buat akun KapanTransfer gratis." };
+    return { mood: "idle", speech: "Capek klien telat bayar? Buat akunmu sekarang." };
   }, [
     activeField,
     errorMessage,
@@ -184,7 +184,7 @@ function RegisterFormInner() {
         <ScrambleText
           as="h1"
           text="Buat akun KapanTransfer"
-          durationMs={360}
+          durationMs={820}
           className="text-xl font-bold tracking-tight text-text sm:text-2xl"
         />
         <p className="mt-1 text-xs text-text-muted sm:text-sm">
