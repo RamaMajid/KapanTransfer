@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" role="img" aria-labelledby="title">
+  <title id="title">KapanTransfer Favicon 16px</title>
+  <!-- High-contrast Pine Emerald app tile for universal light/dark browser tab legibility -->
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#047857"/>
+  <!-- Small-size cut: gleam removed and inner K simplified/boldened for crisp 16x16 rendering -->
+  <g transform="translate(26 26) scale(0.8)">
+    <g fill="#FBBF24">
+      <path d="M 28 70 A 34 34 0 0 1 82 28 L 94 42 L 42 84 Z"/>
+      <path d="M 228 70 A 34 34 0 0 0 174 28 L 162 42 L 214 84 Z"/>
+      <rect x="114" y="18" width="28" height="26" rx="12"/>
+    </g>
+    <g fill="#FFFFFF">
+      <path d="M 54 206 L 76 196 L 92 216 L 72 232 A 13 13 0 0 1 54 206 Z"/>
+      <path d="M 202 206 L 180 196 L 164 216 L 184 232 A 13 13 0 0 0 202 206 Z"/>
+      <path fill-rule="evenodd" d="M 128 46 A 92 92 0 1 1 127.9 46 Z M 128 80 A 58 58 0 1 0 128.1 80 Z"/>
+      <path d="M 88 100 H 112 V 176 H 88 Z"/>
+      <path d="M 118 134 L 152 100 H 180 L 140 140 L 176 176 H 148 L 118 146 Z"/>
+    </g>
+  </g>
+</svg>

@@ -1,6 +1,9 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
+  color-scheme: light;
+
   /* Named brand palette (immutable brand equity from brand.md) */
   --brand-pine-emerald: #047857;
   --brand-deep-pine: #065f46;
@@ -26,6 +29,8 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
+
   --primary: #10b981;
   --primary-hover: #34d399;
   --on-primary: #022c22;
@@ -56,17 +61,67 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+
+/* Accessible interaction affordances (cursor & focus) */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
 }
 
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native HTML <dialog> backdrop & placement */
+dialog.kt-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background-color: var(--surface);
+  color: var(--text);
+  max-width: min(32rem, calc(100vw - 2rem));
+  width: 100%;
+  box-shadow: 0 20px 50px -16px rgb(15 23 42 / 0.28);
+}
+
+dialog.kt-dialog::backdrop {
+  background-color: rgb(9 17 20 / 0.56);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -79,4 +134,3 @@ body {
     scroll-behavior: auto !important;
   }
 }
-

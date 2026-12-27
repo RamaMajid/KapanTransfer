@@ -227,6 +227,22 @@ export const privateStorage = {
     return memoryStore.has(key);
   },
 
+  readLocalObject(key: string): StoredObject | null {
+    return memoryStore.get(key) ?? null;
+  },
+
+  verifyLocalReadSignature(key: string, expRaw: string | null, sigRaw: string | null): boolean {
+    if (!expRaw || !sigRaw) return false;
+    const exp = Number(expRaw);
+    if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) {
+      return false;
+    }
+    const expected = sha256Hex(`${key}:${exp}:${process.env.BETTER_AUTH_SECRET ?? "local"}`).slice(0, 24);
+    const a = Buffer.from(sigRaw, "utf8");
+    const b = Buffer.from(expected, "utf8");
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  },
+
   clearLocalStore(): void {
     memoryStore.clear();
   },
