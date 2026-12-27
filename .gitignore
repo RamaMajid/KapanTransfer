@@ -1,4 +1,5 @@
-# Local-only blueprint, commercial strategy, and audit artifacts (NEVER push to public repo)
+# Local-only blueprint, commercial strategy, agent rules, and audit artifacts (NEVER push to public repo)
+AGENTS.md
 kapantransfer-guides/
 anti-slop/
 founder/
