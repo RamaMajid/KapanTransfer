@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useMemo, useState, type FormEvent } from "react";
+import { AuthSplitShell } from "@/components/auth/AuthSplitShell";
+import type { MascotMood } from "@/components/auth/KBellMascot";
+import { PasswordField } from "@/components/auth/PasswordField";
+import { ScrambleText } from "@/components/motion/ScrambleText";
 import { Button } from "@/components/ui/Button";
 import { InputField } from "@/components/ui/Input";
 import { ErrorBanner } from "@/components/ui/States";
@@ -21,9 +25,31 @@ function LoginFormInner() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [activeField, setActiveField] = useState<"none" | "email" | "password">("none");
   const [loading, setLoading] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+
+  const mascotState = useMemo((): { mood: MascotMood; speech: string } => {
+    if (succeeded) {
+      return { mood: "success", speech: "Berhasil masuk! Membuka dashboard Anda..." };
+    }
+    if (errorMessage) {
+      return { mood: "error", speech: "Ups, cek lagi email atau kata sandinya ya." };
+    }
+    if (activeField === "password") {
+      if (showPassword) {
+        return { mood: "peek", speech: "Boleh cek ketikan kata sandi biar tidak salah." };
+      }
+      return { mood: "cover-eyes", speech: "Tenang, saya tutup mata saat Anda ketik sandi!" };
+    }
+    if (activeField === "email") {
+      return { mood: "focus-text", speech: "Halo lagi! Masukkan email akun Anda." };
+    }
+    return { mood: "idle", speech: "Halo! Siap pantau piutang hari ini?" };
+  }, [activeField, errorMessage, showPassword, succeeded]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,6 +64,7 @@ function LoginFormInner() {
     }
     if (Object.keys(nextFieldErrors).length > 0) {
       setFieldErrors(nextFieldErrors);
+      setErrorMessage("Periksa kembali email dan kata sandi Anda.");
       return;
     }
     setFieldErrors({});
@@ -62,6 +89,7 @@ function LoginFormInner() {
         return;
       }
 
+      setSucceeded(true);
       router.push(nextPath);
       router.refresh();
     } catch {
@@ -72,76 +100,103 @@ function LoginFormInner() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight text-text">Masuk ke KapanTransfer</h1>
-      <p className="mt-1.5 text-sm text-text-muted">
-        Pantau tagihan tertunda, verifikasi bukti transfer, dan kirim pengingat WhatsApp.
-      </p>
-
-      {errorMessage && (
-        <div className="mt-5">
-          <ErrorBanner message={errorMessage} />
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-        <InputField
-          label="Email"
-          type="email"
-          name="email"
-          autoComplete="email"
-          requiredMark
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={fieldErrors.email}
-          placeholder="nama@studioanda.id"
+    <AuthSplitShell
+      mood={mascotState.mood}
+      lookProgress={Math.min(1, email.length / 28)}
+      speech={mascotState.speech}
+      asideHeading="Selamat datang kembali"
+      asideSubtitle="Pantau tagihan tertunda, cek bukti transfer klien, dan kirim pengingat WhatsApp sopan dalam satu tempat."
+    >
+      <div>
+        <ScrambleText
+          as="h1"
+          text="Masuk ke KapanTransfer"
+          durationMs={360}
+          className="text-2xl font-bold tracking-tight text-text"
         />
+        <p className="mt-1.5 text-sm text-text-muted">
+          Gunakan email dan kata sandi akun workspace Anda.
+        </p>
 
-        <InputField
-          label="Kata sandi"
-          type="password"
-          name="password"
-          autoComplete="current-password"
-          requiredMark
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={fieldErrors.password}
-          placeholder="Minimal 8 karakter"
-        />
+        {errorMessage && (
+          <div className="mt-5">
+            <ErrorBanner message={errorMessage} />
+          </div>
+        )}
 
-        <div className="flex justify-end">
-          <Link
-            href="/forgot-password"
-            className="text-xs font-semibold text-primary hover:underline"
+        <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <InputField
+            label="Email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            requiredMark
+            value={email}
+            onFocus={() => setActiveField("email")}
+            onBlur={() => setActiveField("none")}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (errorMessage) setErrorMessage(null);
+            }}
+            error={fieldErrors.email}
+            placeholder="nama@studioanda.id"
+          />
+
+          <PasswordField
+            label="Kata sandi"
+            name="password"
+            autoComplete="current-password"
+            requiredMark
+            value={password}
+            visible={showPassword}
+            onVisibilityChange={(next) => {
+              setShowPassword(next);
+              setActiveField("password");
+            }}
+            onFocus={() => setActiveField("password")}
+            onBlur={() => setActiveField("none")}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (errorMessage) setErrorMessage(null);
+            }}
+            error={fieldErrors.password}
+            placeholder="Minimal 8 karakter"
+          />
+
+          <div className="flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              Lupa kata sandi?
+            </Link>
+          </div>
+
+          <Button
+            type="submit"
+            variant="primary"
+            loading={loading}
+            loadingLabel="Memeriksa akun..."
+            className="w-full"
           >
-            Lupa kata sandi?
+            Masuk ke Dashboard
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-text-muted">
+          Belum punya akun?{" "}
+          <Link href="/register" className="font-semibold text-primary hover:underline">
+            Daftar gratis sekarang
           </Link>
-        </div>
-
-        <Button
-          type="submit"
-          variant="primary"
-          loading={loading}
-          loadingLabel="Memeriksa akun..."
-          className="w-full"
-        >
-          Masuk ke Dashboard
-        </Button>
-      </form>
-
-      <p className="mt-6 text-center text-sm text-text-muted">
-        Belum punya akun?{" "}
-        <Link href="/register" className="font-semibold text-primary hover:underline">
-          Daftar gratis sekarang
-        </Link>
-      </p>
-    </div>
+        </p>
+      </div>
+    </AuthSplitShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="h-72 animate-pulse rounded-[12px] bg-surface-elevated" />}>
+    <Suspense fallback={<div className="min-h-screen bg-bg" />}>
       <LoginFormInner />
     </Suspense>
   );

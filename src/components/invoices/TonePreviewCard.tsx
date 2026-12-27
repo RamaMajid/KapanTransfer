@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { LottiePlayer } from "@/components/motion/LottiePlayer";
+import { ScrambleText } from "@/components/motion/ScrambleText";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import {
   DEFAULT_REMINDER_PRESETS,
@@ -89,11 +91,23 @@ export function TonePreviewCard({
   return (
     <div className="rounded-[16px] border border-border bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-bold text-text">{heading}</h3>
-          {activeToneInfo && (
-            <p className="mt-0.5 text-xs text-text-muted">{activeToneInfo.hint}</p>
-          )}
+        <div className="flex items-center gap-2.5">
+          <LottiePlayer
+            src="/animations/bell-ping.json"
+            size={38}
+            playKey={`${activeTone}-${offsetDays}`}
+          />
+          <div>
+            <h3 className="text-sm font-bold text-text">{heading}</h3>
+            {activeToneInfo && (
+              <ScrambleText
+                as="p"
+                text={activeToneInfo.hint}
+                durationMs={260}
+                className="mt-0.5 text-xs text-text-muted"
+              />
+            )}
+          </div>
         </div>
         <span className="font-mono text-xs font-medium text-text-muted tabular-nums">
           {mergedVars.invoice_number}
@@ -150,7 +164,7 @@ export function TonePreviewCard({
         })}
       </div>
 
-      {/* Rendered message preview */}
+      {/* Rendered message preview with case-preserving scramble on tone/schedule switch */}
       <div
         className={`mt-4 rounded-[12px] border border-border bg-bg ${compact ? "p-3.5" : "p-4"}`}
       >
@@ -158,9 +172,13 @@ export function TonePreviewCard({
           <span className="font-semibold text-text">{mergedVars.workspace_name}</span>
           <span className="font-mono tabular-nums">{mergedVars.amount_idr}</span>
         </div>
-        <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text">
-          {renderedBody}
-        </p>
+        <ScrambleText
+          as="p"
+          text={renderedBody}
+          triggerKey={`${activeTone}-${offsetDays}`}
+          durationMs={340}
+          className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text"
+        />
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3">

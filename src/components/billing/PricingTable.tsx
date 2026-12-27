@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CountUpNumber } from "@/components/motion/CountUpNumber";
 import { Button } from "@/components/ui/Button";
-import { formatIdr } from "@/shared/format";
 import { FOUNDING_MEMBER_OFFER, PLAN_ENTITLEMENTS } from "@/shared/plans";
 import type { PlanCode } from "@/shared/schemas/common";
 
@@ -59,9 +59,11 @@ export function PricingTable({
                 </p>
 
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="font-mono text-2xl font-extrabold text-text tabular-nums">
-                    {formatIdr(plan.monthlyPriceIdr)}
-                  </span>
+                  <CountUpNumber
+                    value={plan.monthlyPriceIdr}
+                    format="idr"
+                    className="font-mono text-2xl font-extrabold text-text"
+                  />
                   <span className="text-xs text-text-muted">/ bulan</span>
                 </div>
 
@@ -161,9 +163,11 @@ export function PricingTable({
             </p>
             <h3 className="mt-1.5 text-xl font-bold text-text">
               Akses penuh paket Pro selama {FOUNDING_MEMBER_OFFER.durationMonths} bulan seharga{" "}
-              <span className="font-mono text-primary tabular-nums">
-                {formatIdr(FOUNDING_MEMBER_OFFER.priceIdr)}
-              </span>
+              <CountUpNumber
+                value={FOUNDING_MEMBER_OFFER.priceIdr}
+                format="idr"
+                className="font-mono text-primary"
+              />
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-text-muted">
               Ditujukan bagi 10 freelancer atau agensi kecil pertama yang bersedia memberi masukan

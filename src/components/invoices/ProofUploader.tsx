@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type ChangeEvent, type FormEvent } from "react";
+import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { Button } from "@/components/ui/Button";
 import { TextareaField } from "@/components/ui/Input";
 import { ErrorBanner } from "@/components/ui/States";
@@ -114,9 +115,10 @@ export function ProofUploader({ token }: ProofUploaderProps) {
     return (
       <div
         role="status"
-        className="rounded-[12px] border border-success/45 bg-bg p-4 text-sm text-text"
+        className="flex flex-col items-center rounded-[12px] border border-success/45 bg-bg p-5 text-center text-sm text-text"
       >
-        <p className="font-bold text-success">Bukti transfer diterima</p>
+        <LottiePlayer src="/animations/success-check.json" size={60} />
+        <p className="mt-2 font-bold text-success">Bukti transfer diterima</p>
         <p className="mt-1 text-text-muted">
           Terima kasih! Penerbit tagihan telah diberitahu dan akan segera mengonfirmasi pelunasan
           Anda.

@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { ProofUploader } from "@/components/invoices/ProofUploader";
 import { PublicBankCopyList } from "@/components/invoices/PublicBankCopyList";
+import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { InvoiceStatusBadge } from "@/components/ui/Badge";
 import { getPublicInvoiceByToken } from "@/server/domains/invoices";
 import { AppError } from "@/server/errors";
@@ -110,13 +111,16 @@ export default async function PublicInvoicePage({
           {invoice.status === "PAID" && (
             <div
               role="status"
-              className="mt-5 rounded-[12px] border border-success/45 bg-surface-elevated p-4 text-sm"
+              className="mt-5 flex items-center gap-3.5 rounded-[12px] border border-success/45 bg-surface-elevated p-4 text-sm"
             >
-              <p className="font-bold text-success">Tagihan ini sudah lunas</p>
-              <p className="mt-1 text-text-muted">
-                Terima kasih atas pembayaran Anda. Anda dapat mengunduh salinan tanda terima PDF di
-                bawah ini untuk keperluan arsip.
-              </p>
+              <LottiePlayer src="/animations/success-check.json" size={48} />
+              <div>
+                <p className="font-bold text-success">Tagihan ini sudah lunas</p>
+                <p className="mt-1 text-text-muted">
+                  Terima kasih atas pembayaran Anda. Anda dapat mengunduh salinan tanda terima PDF di
+                  bawah ini untuk keperluan arsip.
+                </p>
+              </div>
             </div>
           )}
 

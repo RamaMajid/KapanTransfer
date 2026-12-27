@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { CountUpNumber } from "@/components/motion/CountUpNumber";
 import { InvoiceStatusBadge } from "@/components/ui/Badge";
 import { Card, EmptyState, ErrorBanner, LoadingSkeleton } from "@/components/ui/States";
 import { ApiClientError, useApiClient } from "@/hooks/useApiClient";
@@ -90,7 +91,7 @@ export default function DashboardPage() {
         <Card>
           <p className="text-xs font-semibold text-text-muted">Total Tertunda</p>
           <p className="mt-2 font-mono text-2xl font-extrabold text-text tabular-nums">
-            {formatIdr(data.summary.pendingTotalIdr)}
+            <CountUpNumber value={data.summary.pendingTotalIdr} format="idr" />
           </p>
           <p className="mt-1 text-xs text-text-muted tabular-nums">
             {data.summary.pendingCount} tagihan menunggu pembayaran atau verifikasi
@@ -100,7 +101,7 @@ export default function DashboardPage() {
         <Card>
           <p className="text-xs font-semibold text-danger">Lewat Jatuh Tempo</p>
           <p className="mt-2 font-mono text-2xl font-extrabold text-danger tabular-nums">
-            {formatIdr(data.summary.overdueTotalIdr)}
+            <CountUpNumber value={data.summary.overdueTotalIdr} format="idr" />
           </p>
           <p className="mt-1 text-xs text-text-muted tabular-nums">
             {data.summary.overdueCount} tagihan butuh tindak lanjut segera
@@ -110,7 +111,7 @@ export default function DashboardPage() {
         <Card>
           <p className="text-xs font-semibold text-success">Cair Bulan Ini</p>
           <p className="mt-2 font-mono text-2xl font-extrabold text-success tabular-nums">
-            {formatIdr(data.summary.paidThisMonthTotalIdr)}
+            <CountUpNumber value={data.summary.paidThisMonthTotalIdr} format="idr" />
           </p>
           <p className="mt-1 text-xs text-text-muted tabular-nums">
             {data.summary.paidThisMonthCount} tagihan telah dikonfirmasi lunas

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildPresetSplits } from "@/components/invoices/InstallmentSplitBuilder";
 import { ApiClientError, apiRequest } from "@/hooks/useApiClient";
 import { privateStorage } from "@/server/storage";
+import { evaluatePasswordStrength } from "@/shared/password-strength";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -103,6 +104,26 @@ describe("Local storage signed read URL verification", () => {
       false,
     );
     expect(privateStorage.verifyLocalReadSignature(key, "1000", sig)).toBe(false);
+  });
+});
+
+describe("Password strength evaluation", () => {
+  it("scores empty, weak, fair, good, and strong passwords predictably", () => {
+    expect(evaluatePasswordStrength("").level).toBe("empty");
+    expect(evaluatePasswordStrength("Ab1!").score).toBe(1);
+    expect(evaluatePasswordStrength("abcdefgh").score).toBe(1);
+    expect(evaluatePasswordStrength("Abcdefgh").score).toBe(2);
+    expect(evaluatePasswordStrength("Abcdefg1").score).toBe(3);
+
+    const strong = evaluatePasswordStrength("KapanTransfer#2027");
+    expect(strong.score).toBe(4);
+    expect(strong.level).toBe("strong");
+    expect(strong.criteria).toEqual({
+      minLength: true,
+      hasUpperAndLower: true,
+      hasNumber: true,
+      hasSymbol: true,
+    });
   });
 });
 

@@ -6,6 +6,8 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { PricingTable } from "@/components/billing/PricingTable";
 import { TonePreviewCard } from "@/components/invoices/TonePreviewCard";
+import { CountUpNumber } from "@/components/motion/CountUpNumber";
+import { ScrambleText } from "@/components/motion/ScrambleText";
 
 const WORKFLOW_STEPS = [
   {
@@ -167,9 +169,12 @@ export function MarketingLanding() {
               <p className="font-mono text-xs font-semibold text-primary">
                 AUTO-TAGIH & PENGINGAT PIUTANG UNTUK FREELANCER DAN AGENSI INDONESIA
               </p>
-              <h1 className="mt-3 text-3xl leading-[1.15] font-extrabold tracking-tight text-text sm:text-4xl lg:text-[2.75rem]">
-                Tagih tanpa sungkan, cair lebih cepat.
-              </h1>
+              <ScrambleText
+                as="h1"
+                text="Tagih tanpa sungkan, cair lebih cepat."
+                durationMs={420}
+                className="mt-3 text-3xl leading-[1.15] font-extrabold tracking-tight text-text sm:text-4xl lg:text-[2.75rem]"
+              />
               <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted">
                 Buat invoice 1x bayar atau termin DP dan Pelunasan dalam 60 detik, jadwalkan
                 pengingat WhatsApp dan Email dengan etika bahasa Indonesia, lalu biarkan klien
@@ -274,9 +279,11 @@ export function MarketingLanding() {
                   <div className="mt-4 rounded-[12px] border border-border bg-surface p-4">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-xs font-semibold text-text-muted">Total Tagihan</span>
-                      <span className="font-mono text-xl font-extrabold text-primary tabular-nums">
-                        Rp 4.500.000
-                      </span>
+                      <CountUpNumber
+                        value={4_500_000}
+                        format="idr"
+                        className="font-mono text-xl font-extrabold text-primary"
+                      />
                     </div>
                     <div className="mt-3 border-t border-border pt-3 text-xs text-text-muted">
                       <p className="font-semibold text-text">Bank BCA · 8420192831</p>

@@ -124,6 +124,67 @@ dialog.kt-dialog::backdrop {
   background-color: rgb(9 17 20 / 0.56);
 }
 
+/* Mascot & micro-interaction keyframes (auto-disabled by prefers-reduced-motion below) */
+@keyframes kt-breathe {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-2.5px) scaleY(1.012); }
+}
+
+@keyframes kt-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-18deg); }
+  45% { transform: rotate(10deg); }
+  70% { transform: rotate(-12deg); }
+  88% { transform: rotate(4deg); }
+}
+
+@keyframes kt-bell-ring {
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(-6deg); }
+  36% { transform: rotate(6deg); }
+  54% { transform: rotate(-4deg); }
+  72% { transform: rotate(3deg); }
+}
+
+@keyframes kt-head-shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-5px) rotate(-1.5deg); }
+  48% { transform: translateX(5px) rotate(1.5deg); }
+  74% { transform: translateX(-3px) rotate(-0.8deg); }
+}
+
+@keyframes kt-pop {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  65% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.kt-animate-breathe {
+  animation: kt-breathe 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.kt-animate-wave {
+  animation: kt-wave 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  transform-box: fill-box;
+  transform-origin: 20% 85%;
+}
+
+.kt-animate-bell {
+  animation: kt-bell-ring 0.72s cubic-bezier(0.36, 0.07, 0.19, 0.97) 2;
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+.kt-animate-shake {
+  animation: kt-head-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.kt-animate-pop {
+  animation: kt-pop 0.22s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

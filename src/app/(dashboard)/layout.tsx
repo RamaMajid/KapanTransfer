@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
+import { ScrambleText } from "@/components/motion/ScrambleText";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/ToastRegion";
 import { useApiClient } from "@/hooks/useApiClient";
@@ -18,6 +19,17 @@ const NAV_ITEMS = [
   { href: "/billing", label: "Paket & Kuota" },
   { href: "/settings", label: "Pengaturan" },
 ] as const;
+
+function resolveRouteLabel(pathname: string): string {
+  if (pathname === "/dashboard") return "WORKSPACE / RINGKASAN PIUTANG";
+  if (pathname === "/invoices") return "WORKSPACE / DAFTAR TAGIHAN";
+  if (pathname === "/invoices/new") return "WORKSPACE / BUAT TAGIHAN BARU";
+  if (pathname.startsWith("/invoices/")) return "WORKSPACE / DETAIL TAGIHAN";
+  if (pathname === "/clients") return "WORKSPACE / DIREKTORI KLIEN";
+  if (pathname === "/billing") return "WORKSPACE / PAKET & KUOTA";
+  if (pathname === "/settings") return "WORKSPACE / PENGATURAN USAHA";
+  return "WORKSPACE / KAPANTRANSFER";
+}
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -219,6 +231,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         )}
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mb-4 border-b border-border/70 pb-2">
+            <ScrambleText
+              as="p"
+              text={resolveRouteLabel(pathname)}
+              triggerKey={pathname}
+              durationMs={320}
+              className="font-mono text-[11px] font-semibold text-primary"
+            />
+          </div>
           {children}
         </main>
       </div>

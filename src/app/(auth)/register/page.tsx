@@ -2,10 +2,16 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useMemo, useState, type FormEvent } from "react";
+import { AuthSplitShell } from "@/components/auth/AuthSplitShell";
+import type { MascotMood } from "@/components/auth/KBellMascot";
+import { PasswordField } from "@/components/auth/PasswordField";
+import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
+import { ScrambleText } from "@/components/motion/ScrambleText";
 import { Button } from "@/components/ui/Button";
 import { InputField } from "@/components/ui/Input";
 import { ErrorBanner } from "@/components/ui/States";
+import { evaluatePasswordStrength } from "@/shared/password-strength";
 
 function RegisterFormInner() {
   const router = useRouter();
@@ -16,30 +22,112 @@ function RegisterFormInner() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [activeField, setActiveField] = useState<
+    "none" | "name" | "email" | "password" | "confirm"
+  >("none");
+
   const [loading, setLoading] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     name?: string;
     email?: string;
     password?: string;
+    confirmPassword?: string;
   }>({});
+
+  const strength = useMemo(() => evaluatePasswordStrength(password), [password]);
+  const hasConfirmInput = confirmPassword.length > 0;
+  const passwordsMatch = hasConfirmInput && password === confirmPassword;
+
+  const mascotState = useMemo((): { mood: MascotMood; speech: string } => {
+    if (succeeded) {
+      return { mood: "success", speech: "Hore! Akun siap, lanjut atur profil usaha." };
+    }
+    if (errorMessage) {
+      return { mood: "error", speech: "Ada kolom yang perlu diperbaiki dulu nih." };
+    }
+    if (hasConfirmInput && !passwordsMatch) {
+      return { mood: "weak", speech: "Konfirmasi kata sandinya belum cocok." };
+    }
+    if (activeField === "password" || activeField === "confirm") {
+      if (
+        (activeField === "password" && showPassword) ||
+        (activeField === "confirm" && showConfirm)
+      ) {
+        if (strength.score >= 3 && (!hasConfirmInput || passwordsMatch)) {
+          return { mood: "strong", speech: "Mantap! Sandi terlihat jelas dan sudah kuat." };
+        }
+        return { mood: "peek", speech: "Mengintip sebentar supaya tidak ada typo." };
+      }
+      if (password.length === 0) {
+        return { mood: "cover-eyes", speech: "Saya tutup mata dulu, buat sandi yang aman ya!" };
+      }
+      if (strength.score <= 1) {
+        return { mood: "weak", speech: "Sandi masih lemah, tambah huruf besar atau angka yuk!" };
+      }
+      if (strength.score === 2) {
+        return { mood: "fair", speech: "Sudah lumayan! Tambah simbol biar makin kuat." };
+      }
+      if (passwordsMatch) {
+        return { mood: "strong", speech: "Kuat dan cocok! Siap daftar sekarang!" };
+      }
+      return { mood: "strong", speech: "Keren, kata sandinya kuat! Tinggal konfirmasi." };
+    }
+    if (activeField === "name" || activeField === "email") {
+      return { mood: "focus-text", speech: "Kenalan dulu yuk, isi nama usaha dan email Anda." };
+    }
+    if (strength.score >= 3 && passwordsMatch) {
+      return { mood: "strong", speech: "Semua siap! Klik daftar untuk mulai 60 detik." };
+    }
+    return { mood: "idle", speech: "Halo! Yuk buat akun KapanTransfer gratis." };
+  }, [
+    activeField,
+    errorMessage,
+    hasConfirmInput,
+    password.length,
+    passwordsMatch,
+    showConfirm,
+    showPassword,
+    strength.score,
+    succeeded,
+  ]);
+
+  const lookProgress =
+    activeField === "name"
+      ? Math.min(1, name.length / 24)
+      : Math.min(1, email.length / 28);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
 
-    const nextErrors: { name?: string; email?: string; password?: string } = {};
+    const nextErrors: {
+      name?: string;
+      email?: string;
+      password?: string;
+      confirmPassword?: string;
+    } = {};
+
     if (name.trim().length < 2) {
-      nextErrors.name = "Nama lengkap atau nama usaha minimal 2 karakter.";
+      nextErrors.name = "Minimal 2 karakter.";
     }
     if (!email.trim() || !email.includes("@")) {
-      nextErrors.email = "Masukkan alamat email yang valid.";
+      nextErrors.email = "Email tidak valid.";
     }
     if (password.length < 8) {
-      nextErrors.password = "Kata sandi minimal 8 karakter.";
+      nextErrors.password = "Minimal 8 karakter.";
     }
+    if (confirmPassword !== password) {
+      nextErrors.confirmPassword = "Kata sandi belum cocok.";
+    }
+
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
+      setErrorMessage("Mohon lengkapi kolom yang ditandai sebelum mendaftar.");
       return;
     }
 
@@ -66,6 +154,7 @@ function RegisterFormInner() {
         return;
       }
 
+      setSucceeded(true);
       const nextDestination =
         offer === "founding"
           ? "/onboarding?next=/billing?offer=founding"
@@ -83,82 +172,154 @@ function RegisterFormInner() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight text-text">Buat akun KapanTransfer</h1>
-      <p className="mt-1.5 text-sm text-text-muted">
-        {offer === "founding"
-          ? "Daftar akun terlebih dahulu untuk mengaktifkan kuota Founding Member (Rp 99.000 / 3 bulan Pro)."
-          : "Mulai dengan paket Gratis (3 invoice aktif/bulan). Siap dipakai dalam 60 detik."}
-      </p>
-
-      {errorMessage && (
-        <div className="mt-5">
-          <ErrorBanner message={errorMessage} />
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-        <InputField
-          label="Nama lengkap atau nama usaha"
-          type="text"
-          name="name"
-          autoComplete="name"
-          requiredMark
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={fieldErrors.name}
-          placeholder="Contoh: Studio Aksara"
+    <AuthSplitShell
+      wideForm
+      mood={mascotState.mood}
+      lookProgress={lookProgress}
+      speech={mascotState.speech}
+      asideHeading="Mulai tagih tanpa sungkan"
+      asideSubtitle="Buat invoice 1x bayar atau termin DP + Pelunasan dalam 60 detik, lengkap dengan pengingat WhatsApp bahasa Indonesia."
+    >
+      <div>
+        <ScrambleText
+          as="h1"
+          text="Buat akun KapanTransfer"
+          durationMs={360}
+          className="text-xl font-bold tracking-tight text-text sm:text-2xl"
         />
+        <p className="mt-1 text-xs text-text-muted sm:text-sm">
+          {offer === "founding"
+            ? "Daftar dulu untuk mengaktifkan kuota Founding Member (Rp 99.000 / 3 bln Pro)."
+            : "Gratis 3 invoice aktif/bulan. Siap dipakai dalam 60 detik."}
+        </p>
 
-        <InputField
-          label="Email"
-          type="email"
-          name="email"
-          autoComplete="email"
-          requiredMark
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={fieldErrors.email}
-          placeholder="nama@studioanda.id"
-        />
+        {errorMessage && (
+          <div className="mt-3">
+            <ErrorBanner message={errorMessage} />
+          </div>
+        )}
 
-        <InputField
-          label="Kata sandi"
-          type="password"
-          name="password"
-          autoComplete="new-password"
-          requiredMark
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={fieldErrors.password}
-          hint="Minimal 8 karakter."
-          placeholder="Buat kata sandi yang kuat"
-        />
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3.5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <InputField
+              label="Nama lengkap / usaha"
+              type="text"
+              name="name"
+              autoComplete="name"
+              requiredMark
+              value={name}
+              onFocus={() => setActiveField("name")}
+              onBlur={() => setActiveField("none")}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              error={fieldErrors.name}
+              placeholder="Studio Aksara"
+            />
 
-        <Button
-          type="submit"
-          variant="primary"
-          loading={loading}
-          loadingLabel="Membuat akun..."
-          className="w-full"
-        >
-          Daftar & Lanjut Pengaturan Usaha
-        </Button>
-      </form>
+            <InputField
+              label="Email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              requiredMark
+              value={email}
+              onFocus={() => setActiveField("email")}
+              onBlur={() => setActiveField("none")}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              error={fieldErrors.email}
+              placeholder="nama@studioanda.id"
+            />
+          </div>
 
-      <p className="mt-6 text-center text-sm text-text-muted">
-        Sudah punya akun?{" "}
-        <Link href="/login" className="font-semibold text-primary hover:underline">
-          Masuk di sini
-        </Link>
-      </p>
-    </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <PasswordField
+              label="Kata sandi"
+              name="password"
+              autoComplete="new-password"
+              requiredMark
+              value={password}
+              visible={showPassword}
+              onVisibilityChange={(next) => {
+                setShowPassword(next);
+                setActiveField("password");
+              }}
+              onFocus={() => setActiveField("password")}
+              onBlur={() => setActiveField("none")}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              error={fieldErrors.password}
+              placeholder="Minimal 8 karakter"
+            />
+
+            <PasswordField
+              label="Konfirmasi sandi"
+              name="confirmPassword"
+              autoComplete="new-password"
+              requiredMark
+              value={confirmPassword}
+              visible={showConfirm}
+              onVisibilityChange={(next) => {
+                setShowConfirm(next);
+                setActiveField("confirm");
+              }}
+              onFocus={() => setActiveField("confirm")}
+              onBlur={() => setActiveField("none")}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              error={
+                fieldErrors.confirmPassword ??
+                (hasConfirmInput && !passwordsMatch ? "Belum sama." : undefined)
+              }
+              placeholder="Ketik ulang sandi"
+            />
+          </div>
+
+          <PasswordStrengthMeter strength={strength} />
+
+          {passwordsMatch && (
+            <p
+              role="status"
+              className="kt-animate-pop flex items-center gap-1.5 text-xs font-semibold text-success"
+            >
+              <span aria-hidden="true">✓</span>
+              <span>Kata sandi cocok dan siap didaftarkan.</span>
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            variant="primary"
+            loading={loading}
+            loadingLabel="Membuat akun..."
+            className="w-full"
+          >
+            Daftar & Lanjut Pengaturan Usaha
+          </Button>
+        </form>
+
+        <p className="mt-4 text-center text-sm text-text-muted">
+          Sudah punya akun?{" "}
+          <Link href="/login" className="font-semibold text-primary hover:underline">
+            Masuk di sini
+          </Link>
+        </p>
+      </div>
+    </AuthSplitShell>
   );
 }
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="h-80 animate-pulse rounded-[12px] bg-surface-elevated" />}>
+    <Suspense fallback={<div className="min-h-screen bg-bg" />}>
       <RegisterFormInner />
     </Suspense>
   );

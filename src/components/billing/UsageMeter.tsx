@@ -1,3 +1,7 @@
+"use client";
+
+import { CountUpNumber } from "@/components/motion/CountUpNumber";
+
 export interface UsageMeterProps {
   label: string;
   used: number;
@@ -14,7 +18,13 @@ export function UsageMeter({ label, used, limit, emptyHint }: UsageMeterProps) {
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-semibold text-text">{label}</span>
         <span className="font-mono text-xs font-semibold text-text-muted tabular-nums">
-          {limit > 0 ? `${used} / ${limit}` : "0 / 0"}
+          {limit > 0 ? (
+            <>
+              <CountUpNumber value={used} format="integer" /> / {limit}
+            </>
+          ) : (
+            "0 / 0"
+          )}
         </span>
       </div>
       {limit > 0 ? (

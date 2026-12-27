@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { LottiePlayer } from "@/components/motion/LottiePlayer";
 import { Button } from "./Button";
 
 export function Card({
@@ -28,12 +31,9 @@ export function EmptyState({
     <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-border bg-surface px-6 py-12 text-center">
       <div
         aria-hidden="true"
-        className="flex h-12 w-12 items-center justify-center rounded-[12px] border border-border bg-surface-elevated text-primary"
+        className="flex h-16 w-16 items-center justify-center rounded-[14px] border border-border bg-surface-elevated"
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="4" y="3" width="16" height="18" rx="2" />
-          <path d="M8 8h8M8 12h8M8 16h5" />
-        </svg>
+        <LottiePlayer src="/animations/empty-ledger.json" loop size={58} />
       </div>
       <h2 className="mt-4 text-base font-bold text-text">{title}</h2>
       <p className="mt-1.5 max-w-md text-sm text-text-muted">{description}</p>
