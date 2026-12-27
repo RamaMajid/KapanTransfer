@@ -1,0 +1,16 @@
+node_modules
+.next
+dist
+coverage
+playwright-report
+test-results
+kapantransfer-guides
+anti-slop
+founder
+.env
+.env.*
+!.env.example
+!.env.production.example
+.git
+.gitignore
+*.log

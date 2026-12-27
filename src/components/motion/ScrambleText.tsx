@@ -81,7 +81,8 @@ export function ScrambleText({
   const visibleText = reducedMotion ? text : rendered;
 
   return (
-    <Tag className={className} aria-label={text}>
+    <Tag className={className}>
+      <span className="sr-only">{text}</span>
       <span aria-hidden="true">{visibleText}</span>
     </Tag>
   );

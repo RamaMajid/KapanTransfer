@@ -39,17 +39,24 @@ export function ConfirmDialog({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
 
     if (open) {
-      triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      if (!dialog.open) {
+      triggerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (dialog && !dialog.open) {
         dialog.showModal();
       }
-    } else if (dialog.open) {
-      dialog.close();
-      triggerRef.current?.focus();
+      return () => {
+        if (dialog?.open) {
+          dialog.close();
+        }
+        const toRestore = triggerRef.current;
+        if (toRestore && toRestore.isConnected) {
+          requestAnimationFrame(() => toRestore.focus());
+        }
+      };
     }
+    return undefined;
   }, [open]);
 
   useEffect(() => {

@@ -26,7 +26,7 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24, // refresh daily
   },
   rateLimit: {
-    enabled: env.NODE_ENV === "production",
+    enabled: env.APP_ENV === "production",
     storage: "database",
     window: 10,
     max: 100,
@@ -37,7 +37,7 @@ export const auth = betterAuth({
   },
   trustedOrigins,
   advanced: {
-    useSecureCookies: env.NODE_ENV === "production",
+    useSecureCookies: env.APP_ENV === "production",
     defaultCookieAttributes: {
       httpOnly: true,
       sameSite: "lax",

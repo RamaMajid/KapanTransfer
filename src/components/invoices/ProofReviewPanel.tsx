@@ -37,10 +37,15 @@ export function ProofReviewPanel({
   async function handleFetchSignedUrl(proofId: string) {
     setLoadingUrlId(proofId);
     try {
-      const res = await request<{ data: { url: string; expiresInSec: number } }>(
+      const res = await request<{ url?: string; data?: { url: string } }>(
         `/api/v1/invoices/${invoiceId}/proofs/${proofId}/signed-url`,
       );
-      setSignedUrls((prev) => ({ ...prev, [proofId]: res.data.url }));
+      const resolvedUrl = res.url ?? res.data?.url;
+      if (!resolvedUrl) {
+        notify("Tautan pratinjau bukti tidak tersedia.", "error");
+        return;
+      }
+      setSignedUrls((prev) => ({ ...prev, [proofId]: resolvedUrl }));
     } catch (err: unknown) {
       notify(
         err instanceof ApiClientError ? err.message : "Gagal memuat tautan bukti transfer.",

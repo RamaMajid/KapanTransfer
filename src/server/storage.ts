@@ -103,7 +103,13 @@ interface StoredObject {
   contentType: string;
 }
 
-const memoryStore = new Map<string, StoredObject>();
+const globalForStorage = globalThis as unknown as {
+  __ktLocalProofStore?: Map<string, StoredObject>;
+};
+
+const memoryStore =
+  globalForStorage.__ktLocalProofStore ??
+  (globalForStorage.__ktLocalProofStore = new Map<string, StoredObject>());
 
 function isR2Configured(): boolean {
   return Boolean(

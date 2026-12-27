@@ -11,12 +11,14 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:concurrency": "vitest run tests/concurrency --pool=forks --fileParallelism=false",
+    "test:e2e": "playwright test",
     "test": "vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "worker:dev": "tsx watch src/worker/index.ts"
+    "worker:dev": "tsx watch src/worker/index.ts",
+    "worker:build": "node scripts/build-worker.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.16.0",
@@ -28,6 +30,8 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.14",
     "@types/node": "^22.18.0",
     "@types/react": "^19.2.2",

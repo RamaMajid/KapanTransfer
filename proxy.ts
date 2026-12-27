@@ -67,6 +67,7 @@ export function proxy(request: NextRequest) {
   response.headers.set("x-content-type-options", "nosniff");
   response.headers.set("x-frame-options", "DENY");
   response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  response.headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
 
   if (isApiRoute && !isWebhookRoute && origin && allowedOrigins.has(origin)) {
     response.headers.set("access-control-allow-origin", origin);

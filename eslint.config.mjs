@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     "dist/**",
     "build/**",
     "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
     "kapantransfer-guides/**",
     "next-env.d.ts",
   ]),

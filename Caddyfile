@@ -1,0 +1,24 @@
+{$APP_DOMAIN:kapantransfer.id} {
+  encode zstd gzip
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    -Server
+  }
+
+  # 6 MB request body cap leaves multipart overhead headroom for the 5 MB proof limit
+  request_body {
+    max_size 6MB
+  }
+
+  reverse_proxy app:3000 {
+    header_up X-Forwarded-Proto {scheme}
+    header_up X-Forwarded-Host {host}
+    health_uri /api/v1/health
+    health_interval 30s
+  }
+}
